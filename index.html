@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>STOKED — A Wing Foiling Idle Saga</title>
+<style>
+  :root{
+    --bg:#04121c;
+    --bg2:#07202f;
+    --panel:#0b2d40;
+    --panel2:#0e3850;
+    --ink:#dff3ff;
+    --ink-dim:#8fb8cc;
+    --gold:#ffd166;
+    --stoke:#ff7b54;
+    --money:#5dd39e;
+    --wind:#7ec8ff;
+    --line:#12455f;
+    --good:#5dd39e;
+    --bad:#ff6b6b;
+    --accent:#38bdf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #0a3a52 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, #06283a 0%, transparent 55%),
+      linear-gradient(180deg,#04121c 0%, #061a28 100%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    flex-wrap:wrap;padding:10px 4px 6px;
+  }
+  .brand{display:flex;align-items:baseline;gap:12px}
+  .brand h1{
+    margin:0;font-size:30px;letter-spacing:3px;font-weight:800;
+    background:linear-gradient(90deg,var(--wind),var(--stoke) 60%,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand .sub{color:var(--ink-dim);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+
+  .resbar{display:flex;gap:10px;flex-wrap:wrap}
+  .res{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:150px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .res .label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-dim)}
+  .res .val{font-size:20px;font-weight:800;line-height:1.1}
+  .res .rate{font-size:11px;color:var(--ink-dim)}
+  .res.stoke .val{color:var(--stoke)}
+  .res.money .val{color:var(--money)}
+  .res.board .val{color:var(--wind)}
+
+  .layout{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:8px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .panel{
+    background:linear-gradient(180deg,rgba(14,56,80,.65),rgba(11,45,64,.65));
+    border:1px solid var(--line);border-radius:16px;padding:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .panel h2{margin:0 0 10px;font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
+  .panel h2 .hint{font-size:11px;color:var(--ink-dim);text-transform:none;letter-spacing:0;font-weight:400;margin-left:8px}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+  .tab{
+    background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);
+    padding:8px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.5px;
+    transition:.15s;user-select:none;
+  }
+  .tab:hover{color:var(--ink);border-color:var(--accent)}
+  .tab.active{background:linear-gradient(180deg,#12557a,#0d3f5b);color:#fff;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .tab .badge{display:inline-block;min-width:16px;padding:0 5px;margin-left:6px;border-radius:8px;background:var(--stoke);color:#2a0e05;font-size:10px;font-weight:800;text-align:center}
+
+  /* Ride button */
+  .ride-stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;
+    background:linear-gradient(180deg,#0a3f5e 0%, #0a2d44 55%, #06202f 100%);height:150px}
+  .horizon{position:absolute;left:0;right:0;top:55%;height:45%;
+    background:linear-gradient(180deg,#0e4d6e,#072736);opacity:.9}
+  .wave{position:absolute;left:-20%;right:-20%;height:12px;border-radius:50%;
+    background:rgba(126,200,255,.18);animation:drift 6s linear infinite}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(8%)}}
+  .foiler{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:44px;
+    transition:transform .1s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+  .ride-stage.riding .foiler{animation:hop 0.5s ease}
+  @keyframes hop{0%{transform:translate(-50%,-50%)}30%{transform:translate(-50%,-90%) rotate(-6deg)}100%{transform:translate(-50%,-50%)}}
+  .gust{position:absolute;color:var(--wind);font-size:12px;pointer-events:none;opacity:0;}
+
+  .bigbtn{
+    width:100%;padding:16px;border:none;border-radius:14px;cursor:pointer;
+    font-size:18px;font-weight:800;letter-spacing:1px;color:#04121c;
+    background:linear-gradient(180deg,var(--stoke),#e85d33);
+    box-shadow:0 8px 20px rgba(232,93,51,.35), inset 0 1px 0 rgba(255,255,255,.4);
+    transition:.08s;text-transform:uppercase;
+  }
+  .bigbtn:active{transform:translateY(2px);box-shadow:0 3px 10px rgba(232,93,51,.3)}
+  .bigbtn small{display:block;font-size:11px;font-weight:600;letter-spacing:.5px;opacity:.85;text-transform:none}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:520px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:12px;padding:12px;position:relative;
+    transition:.12s;
+  }
+  .card.buyable{border-color:#1c6a8f}
+  .card.owned{border-color:var(--good);opacity:.85}
+  .card.locked{opacity:.5;filter:grayscale(.4)}
+  .card .name{font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .card .name .tag{font-size:10px;color:var(--ink-dim);font-weight:600}
+  .card .desc{font-size:12px;color:var(--ink-dim);margin:6px 0}
+  .card .data{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+  .chip{font-size:10px;background:rgba(126,200,255,.1);border:1px solid var(--line);
+    color:var(--wind);padding:2px 7px;border-radius:20px}
+  .card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+  .cost{font-weight:800;font-size:13px}
+  .cost.stoke{color:var(--stoke)}
+  .cost.money{color:var(--money)}
+  .buy{
+    border:none;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer;
+    background:linear-gradient(180deg,#1a6f9c,#124d70);color:#eaf6ff;transition:.1s;white-space:nowrap;
+  }
+  .buy:hover:not(:disabled){background:linear-gradient(180deg,#2288bd,#155a82)}
+  .buy:disabled{opacity:.4;cursor:not-allowed}
+  .buy.can{background:linear-gradient(180deg,var(--money),#3fae7d);color:#04211a}
+  .buy.canstoke{background:linear-gradient(180deg,var(--stoke),#e85d33);color:#2a0e05}
+  .owned-badge{color:var(--good);font-weight:800;font-size:12px}
+
+  .mult{color:var(--gold);font-weight:700}
+
+  /* Story log */
+  .logwrap{max-height:520px;overflow-y:auto;padding-right:6px}
+  .logwrap::-webkit-scrollbar{width:8px}
+  .logwrap::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+  .story{border-left:3px solid var(--gold);padding:8px 12px;margin:0 0 10px;
+    background:rgba(255,209,102,.06);border-radius:0 8px 8px 0;animation:fade .5s}
+  .story .who{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .story p{margin:4px 0 0;font-size:13.5px;line-height:1.55}
+  .event{font-size:12.5px;color:var(--ink-dim);padding:5px 10px;border-left:3px solid var(--line);margin:0 0 6px;animation:fade .5s}
+  .event b{color:var(--ink)}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .stat .k{font-size:10px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:1px}
+  .stat .v{font-size:16px;font-weight:800}
+
+  .sectlabel{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);
+    margin:14px 0 8px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+  .sectlabel:first-child{margin-top:0}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .tbtn{background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);
+    padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
+  .tbtn:hover{color:var(--ink);border-color:var(--accent)}
+  .tbtn.danger:hover{border-color:var(--bad);color:var(--bad)}
+
+  .float{position:fixed;pointer-events:none;font-weight:800;font-size:16px;color:var(--stoke);
+    text-shadow:0 2px 6px rgba(0,0,0,.6);animation:floatup 1s ease-out forwards;z-index:50}
+  @keyframes floatup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
+
+  .banner{margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--gold);
+    background:linear-gradient(180deg,rgba(255,209,102,.12),rgba(255,209,102,.04));font-size:13px}
+  .banner b{color:var(--gold)}
+
+  .progress{height:8px;background:#06202f;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-top:6px}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--wind),var(--stoke));transition:width .3s}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;
+    background:#0e3850;border:1px solid var(--accent);color:#fff;padding:10px 18px;border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+  .foot-note{text-align:center;color:var(--ink-dim);font-size:11px;margin:24px 0 12px;letter-spacing:.5px}
+  .hidden{display:none !important}
+
+  .ending{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+    background:radial-gradient(1000px 700px at 50% 30%, #0a3f5e, #02080d 80%);padding:24px;overflow-y:auto}
+  .ending.show{display:flex}
+  .ending .card2{max-width:640px;text-align:center;animation:fade 1s}
+  .ending h1{font-size:34px;letter-spacing:3px;margin:0 0 12px;
+    background:linear-gradient(90deg,var(--wind),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ending p{font-size:15px;line-height:1.7;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>STOKED</h1>
+      <span class="sub">a wing foiling idle saga</span>
+    </div>
+    <div class="resbar">
+      <div class="res stoke">
+        <div class="label">Stoke</div>
+        <div class="val" id="r-stoke">0</div>
+        <div class="rate" id="r-stoke-rate">+0 / s</div>
+      </div>
+      <div class="res money">
+        <div class="label">Bank Account</div>
+        <div class="val" id="r-money">$0</div>
+        <div class="rate" id="r-money-rate">+$0 / s</div>
+      </div>
+      <div class="res board">
+        <div class="label">Your Board</div>
+        <div class="val" id="r-board">145 L</div>
+        <div class="rate" id="r-board-name">The Barge</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: main play -->
+    <div>
+      <div class="panel">
+        <div class="tabs" id="tabs">
+          <div class="tab active" data-tab="ride">Session</div>
+          <div class="tab" data-tab="skills">Skills <span class="badge hidden" id="badge-skills">0</span></div>
+          <div class="tab" data-tab="gear">Gear <span class="badge hidden" id="badge-gear">0</span></div>
+          <div class="tab" data-tab="boards">Boards <span class="badge hidden" id="badge-boards">0</span></div>
+          <div class="tab" data-tab="stats">Stats</div>
+        </div>
+
+        <!-- SESSION TAB -->
+        <div class="tabpane" id="pane-ride">
+          <div class="ride-stage" id="stage">
+            <div class="wave" style="top:60%"></div>
+            <div class="wave" style="top:72%;animation-delay:-2s"></div>
+            <div class="wave" style="top:84%;animation-delay:-4s"></div>
+            <div class="horizon"></div>
+            <div class="foiler" id="foiler">🏄</div>
+          </div>
+          <button class="bigbtn" id="rideBtn">
+            GO RIDE
+            <small id="rideSub">+1 stoke per pump — get out on the water</small>
+          </button>
+          <div class="banner" id="rideBanner">
+            <b>The wind is up.</b> Every session builds <b>Stoke</b>. Stoke makes you sharper, happier,
+            and better at your day job — so your <b>bank account</b> grows on its own. Spend money on
+            <b>gear</b>, spend stoke on <b>skills</b>, and downsize your <b>board</b> from 145 L all the
+            way to a 45 L pro sinker.
+          </div>
+          <div id="ridePassive"></div>
+        </div>
+
+        <!-- SKILLS TAB -->
+        <div class="tabpane hidden" id="pane-skills">
+          <div class="panel-note" style="font-size:12px;color:var(--ink-dim);margin-bottom:8px">
+            Spend <span class="cost stoke">Stoke</span> to learn maneuvers. Each unlock permanently multiplies
+            all stoke you generate. Skills gate the smaller boards.
+          </div>
+          <div id="skillsList"></div>
+        </div>
+
+        <!-- GEAR TAB -->
+        <div class="tabpane hidden" id="pane-gear">
+          <div class="panel-note" style="font-size:12px;color:var(--ink-dim);margin-bottom:8px">
+            Spend <span class="cost money">money</span> on foil components. Better kit = more stoke per session.
+            Buy in order within each category.
+          </div>
+          <div id="gearList"></div>
+        </div>
+
+        <!-- BOARDS TAB -->
+        <div class="tabpane hidden" id="pane-boards">
+          <div class="panel-note" style="font-size:12px;color:var(--ink-dim);margin-bottom:8px">
+            Downsizing is the whole game. A smaller board is harder to ride but multiplies your stoke
+            enormously. Each board needs money, skills, and gear.
+          </div>
+          <div id="boardsList"></div>
+        </div>
+
+        <!-- STATS TAB -->
+        <div class="tabpane hidden" id="pane-stats">
+          <div class="statgrid" id="statsGrid"></div>
+          <div class="toolbar">
+            <button class="tbtn" id="saveBtn">💾 Save</button>
+            <button class="tbtn" id="exportBtn">⤴ Export</button>
+            <button class="tbtn" id="importBtn">⤵ Import</button>
+            <button class="tbtn danger" id="resetBtn">🗑 Hard Reset</button>
+          </div>
+          <div style="font-size:11px;color:var(--ink-dim);margin-top:8px">Game auto-saves every 15 seconds to this browser.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: story log -->
+    <div class="panel">
+      <h2>The Saga <span class="hint">your legend, written in wind</span></h2>
+      <div class="logwrap" id="log"></div>
+    </div>
+  </div>
+
+  <div class="foot-note">STOKED — an incremental game about wind, water, and the long slow descent to 45 liters. Everything saves locally.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="ending" id="ending">
+  <div class="card2">
+    <h1 id="endTitle">YOU ARE THE WIND</h1>
+    <p id="endBody"></p>
+    <div style="margin-top:20px">
+      <button class="bigbtn" style="max-width:280px;margin:0 auto" id="endClose">Ride On (New Game+)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   STOKED — a wing foiling incremental game
+   ============================================================ */
+
+// ---------- number formatting ----------
+const SUFFIX = ["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","UDc","DDc","TDc","QaDc","QiDc","SxDc","SpDc","OcDc","NoDc","Vg"];
+function fmt(n){
+  if(n===Infinity) return "∞";
+  if(n<0) return "-"+fmt(-n);
+  if(n<1000){
+    if(n<10 && n%1!==0) return n.toFixed(1);
+    return Math.floor(n).toString();
+  }
+  let tier=Math.floor(Math.log10(n)/3);
+  if(tier>=SUFFIX.length) return n.toExponential(2).replace("e+","e");
+  const scaled=n/Math.pow(10,tier*3);
+  return scaled.toFixed(scaled<10?2:scaled<100?1:0)+SUFFIX[tier];
+}
+function money(n){return "$"+fmt(n);}
+
+// ---------- game data ----------
+const BOARDS = [
+  {l:145, name:"The Barge",        cost:0,        mult:1,    reqSkills:0,  gear:0, story:"barge"},
+  {l:125, name:"The Cruiser",      cost:800,      mult:3,    reqSkills:2,  gear:1, story:"b125"},
+  {l:110, name:"The All-Rounder",  cost:9000,     mult:9,    reqSkills:4,  gear:2, story:"b110"},
+  {l:95,  name:"The Freerider",    cost:120000,   mult:28,   reqSkills:7,  gear:4, story:"b95"},
+  {l:85,  name:"The Carver",       cost:2.2e6,    mult:90,   reqSkills:10, gear:6, story:"b85"},
+  {l:75,  name:"The Slasher",      cost:5e7,      mult:320,  reqSkills:14, gear:9, story:"b75"},
+  {l:65,  name:"The Pocket Rocket",cost:1.4e9,    mult:1200, reqSkills:18, gear:12,story:"b65"},
+  {l:55,  name:"The Sinker",       cost:6e10,     mult:5000, reqSkills:23, gear:15,story:"b55"},
+  {l:45,  name:"The 45 (Pro Foil)",cost:4e12,     mult:24000,reqSkills:29, gear:19,story:"b45"},
+];
+
+// gear: four foil components. Each tier has data points + a stoke bonus (additive to gear multiplier).
+const GEAR = {
+  masts:{
+    label:"Masts", icon:"🗼",
+    blurb:"Connects board to foil. Longer + stiffer = deeper, faster, more control.",
+    items:[
+      {name:"75cm Aluminum",      cost:120,    bonus:0.4, data:["75 cm","Aluminum","Flexy"]},
+      {name:"82cm Aluminum",      cost:1400,   bonus:0.9, data:["82 cm","Aluminum","Medium"]},
+      {name:"75cm Carbon",        cost:16000,  bonus:1.8, data:["75 cm","Carbon","Stiff"]},
+      {name:"85cm Carbon",        cost:210000, bonus:3.6, data:["85 cm","Carbon","Stiff"]},
+      {name:"90cm HM-Carbon",     cost:3.2e6,  bonus:7.5, data:["90 cm","High-Modulus","Very Stiff"]},
+      {name:"95cm Race Carbon",   cost:6e7,    bonus:16,  data:["95 cm","Race Layup","Rigid"]},
+    ]
+  },
+  wings:{
+    label:"Front Wings", icon:"🪽",
+    blurb:"The engine of the foil. Big area = early lift; high aspect = speed & glide.",
+    items:[
+      {name:"2200 Freeride Foil", cost:200,    bonus:0.5, data:["2200 cm²","AR 5.0","Early lift"]},
+      {name:"1800 Freeride",      cost:2200,   bonus:1.1, data:["1800 cm²","AR 6.2","Balanced"]},
+      {name:"1500 Mid-Aspect",    cost:26000,  bonus:2.2, data:["1500 cm²","AR 7.5","Glidey"]},
+      {name:"1200 High-Aspect",   cost:340000, bonus:4.4, data:["1200 cm²","AR 9.0","Fast"]},
+      {name:"980 Performance",    cost:5e6,    bonus:9,   data:["980 cm²","AR 10.5","Locked-in"]},
+      {name:"800 Pro Downwind",   cost:9e7,    bonus:19,  data:["800 cm²","AR 12","Unreal glide"]},
+    ]
+  },
+  stabs:{
+    label:"Stabilizers", icon:"🔻",
+    blurb:"Rear wing. Smaller & swept = looser, faster turns; bigger = planted.",
+    items:[
+      {name:"350 Flat Stab",      cost:150,    bonus:0.4, data:["350 cm²","0° sweep","Planted"]},
+      {name:"300 Stab",           cost:1800,   bonus:0.9, data:["300 cm²","Mild sweep","Stable"]},
+      {name:"250 Swept",          cost:21000,  bonus:1.8, data:["250 cm²","Swept","Balanced"]},
+      {name:"200 Anhedral",       cost:270000, bonus:3.6, data:["200 cm²","Anhedral","Carvy"]},
+      {name:"175 Race Stab",      cost:4e6,    bonus:7.5, data:["175 cm²","High sweep","Loose"]},
+    ]
+  },
+  fuse:{
+    label:"Fuselages", icon:"➖",
+    blurb:"Links wings & sets pitch feel. Short = turny; long = stable & fast.",
+    items:[
+      {name:"68cm Short Fuse",    cost:180,    bonus:0.4, data:["68 cm","Short","Snappy"]},
+      {name:"72cm Fuse",          cost:2000,   bonus:0.9, data:["72 cm","Medium","Neutral"]},
+      {name:"76cm Fuse",          cost:24000,  bonus:1.8, data:["76 cm","Long","Stable"]},
+      {name:"82cm Race Fuse",     cost:300000, bonus:3.8, data:["82 cm","Race","Locked & fast"]},
+    ]
+  },
+};
+
+// skills — a tree. requires = list of skill ids. mult is the stoke multiplier factor added (1+mult).
+const SKILLS = [
+  // Tier 1 — fundamentals
+  {id:"waterstart", name:"Water Start",        tier:"Fundamentals", cost:40,     mult:0.35, req:[], desc:"Get up out of the water and onto the board. It all starts here."},
+  {id:"firstflight",name:"First Flight",       tier:"Fundamentals", cost:160,    mult:0.45, req:["waterstart"], desc:"Pop up onto the foil for a few glorious, wobbly seconds."},
+  {id:"sustained",  name:"Sustained Flight",   tier:"Fundamentals", cost:600,    mult:0.6,  req:["firstflight"], desc:"Hold the foil at a steady height across a whole run."},
+  // Tier 2 — riding
+  {id:"heelride",   name:"Heelside Riding",    tier:"Riding",       cost:2200,   mult:0.7,  req:["sustained"], desc:"Cruise with your heels to the wind. Home base."},
+  {id:"toeride",    name:"Toeside Riding",     tier:"Riding",       cost:6500,   mult:0.85, req:["heelride"], desc:"Ride toes-to-the-wind. Unnatural at first, then addictive."},
+  {id:"pumping",    name:"Pumping",            tier:"Riding",       cost:15000,  mult:1.0,  req:["sustained"], desc:"Pump the foil to stay up through lulls and connect glides."},
+  // Tier 3 — transitions
+  {id:"heeljibe",   name:"Heelside Jibe",      tier:"Transitions",  cost:42000,  mult:1.2,  req:["toeride"], desc:"Carve a downwind turn on your heels, staying on foil. The first real trick."},
+  {id:"tack",       name:"Tack",               tier:"Transitions",  cost:95000,  mult:1.35, req:["heeljibe"], desc:"Turn upwind through the eye of the wind without touching down."},
+  {id:"toejibe",    name:"Toeside Jibe",       tier:"Transitions",  cost:220000, mult:1.5,  req:["heeljibe","toeride"], desc:"Exit a jibe riding toeside. Buttery when you nail it."},
+  // Tier 4 — switch
+  {id:"switch",     name:"Switch Stance",      tier:"Switch",       cost:5e5,    mult:1.7,  req:["toejibe"], desc:"Ride with your wrong foot forward like it's nothing."},
+  {id:"switchjibe", name:"Switch Jibe",        tier:"Switch",       cost:1.2e6,  mult:1.9,  req:["switch"], desc:"Jibe in and out of switch. Your brain briefly leaves your body."},
+  {id:"switchtoe",  name:"Switch Toeside Jibe",tier:"Switch",       cost:3e6,    mult:2.2,  req:["switchjibe","toejibe"], desc:"The connoisseur's transition. Very few can do it clean."},
+  {id:"toetack",    name:"Toeside Tack",       tier:"Switch",       cost:7e6,    mult:2.5,  req:["tack","toejibe"], desc:"Tack upwind on your toes. Absurd. Beautiful."},
+  // Tier 5 — freestyle flat
+  {id:"duckjibe",   name:"Duck Jibe",          tier:"Freestyle",    cost:2e7,    mult:2.8,  req:["switchtoe"], desc:"Duck the wing overhead mid-carve. Style points off the charts."},
+  {id:"flat360",    name:"Flatwater 360",      tier:"Freestyle",    cost:5e7,    mult:3.2,  req:["duckjibe"], desc:"Spin a full rotation on the water, on foil, and ride out."},
+  {id:"airjibe",    name:"Air Jibe",           tier:"Freestyle",    cost:1.3e8,  mult:3.6,  req:["flat360","toetack"], desc:"Leave the water mid-transition. Land it going the other way."},
+  // Tier 6 — jumps
+  {id:"firstsend",  name:"First Send",         tier:"Boosting",     cost:4e8,    mult:4.2,  req:["airjibe"], desc:"Load the wing and launch. Sky briefly becomes an option."},
+  {id:"boardoff",   name:"Board-Off",          tier:"Boosting",     cost:1.1e9,  mult:4.8,  req:["firstsend"], desc:"Kick the board out mid-air and reel it back. Why? Stoke."},
+  {id:"backloop",   name:"Backloop",           tier:"Boosting",     cost:3e9,    mult:5.5,  req:["firstsend"], desc:"Throw a backwards rotation off a gust. Gravity files a complaint."},
+  {id:"frontloop",  name:"Frontloop",          tier:"Boosting",     cost:8e9,    mult:6.2,  req:["backloop"], desc:"Rotate forward and down. Commitment is the only technique."},
+  // Tier 7 — mythic
+  {id:"doubleloop", name:"Double Backloop",    tier:"Mythic",       cost:2.5e10, mult:7.5,  req:["backloop","frontloop"], desc:"Two rotations, one jump. You are now mostly legend."},
+  {id:"kongflow",   name:"KGB (Kong Flow)",    tier:"Mythic",       cost:7e10,   mult:9,    req:["doubleloop","boardoff"], desc:"A rotating, board-passing monstrosity of style."},
+  {id:"downwinder",  name:"Open-Ocean Downwinder", tier:"Mythic",  cost:2e11,   mult:11,   req:["kongflow"], desc:"Ride swell for 40 km on the open ocean, pumping bumps for hours."},
+  {id:"channel",    name:"Cross the Channel",  tier:"Mythic",       cost:6e11,   mult:14,   req:["downwinder"], desc:"Foil across an entire sea. Support boat optional."},
+  {id:"nightfoil",  name:"Bioluminescent Night Foil", tier:"Mythic", cost:1.8e12, mult:18, req:["channel"], desc:"Ride through glowing plankton under the stars. Nobody would believe you."},
+  {id:"jetstream",  name:"Chase the Jetstream",tier:"Mythic",       cost:5e12,   mult:24,   req:["nightfoil"], desc:"Follow storm winds down the coast for days. The wind starts to feel like a friend."},
+  {id:"oneness",    name:"Oneness With The Wind", tier:"Mythic",    cost:1.5e13, mult:35,   req:["jetstream"], desc:"You stop thinking. The wing becomes an arm. The foil becomes a fin."},
+  {id:"ascend",     name:"Transcendence",      tier:"Mythic",       cost:5e13,   mult:60,   req:["oneness"], desc:"The final maneuver has no name. You and the wind agree to become the same thing."},
+];
+
+// story beats keyed by trigger
+const STORY = {
+  intro:{who:"The Ocean", text:"So. You bought a wing and a 145-litre board the size of a dining table. You have no idea what you're doing. Good. Nobody does at first. Get in the water. Every pump, every fall, every small victory becomes <b>Stoke</b> — and stoke, my friend, changes a person. Now go. The wind is waiting."},
+  firststoke:{who:"Your Coworker", text:"You came into work Monday absolutely glowing. You closed two deals before lunch and didn't even feel it. Turns out being <b>stoked</b> makes you unreasonably good at your job. Your bank account noticed."},
+  firstgear:{who:"The Shop Owner", text:"First real bit of kit, huh? Careful — this is how it starts. One mast becomes a quiver becomes a garage your partner is 'concerned' about. But look at you already. You ride better. You <b>feel</b> better."},
+  barge:{who:"The Ocean", text:"The 145. The Barge. It floats you no matter how badly you flail, and right now, that's a gift. Ride it until it feels too easy — then we go smaller."},
+  b125:{who:"The Wind", text:"You dropped to a 125. Interesting. It doesn't forgive as much. It also doesn't nag as much. Feel how it wants to fly? Every litre you shed, the board disappears a little more and the <b>flying</b> takes over."},
+  b110:{who:"The Wind", text:"110 litres. You can barely stand still on it in the lulls now — but who stands still? You <b>pump</b>, you go, you connect glides you couldn't see a month ago. Your stoke per session just leapt."},
+  b95:{who:"A Voice In The Whitecaps", text:"Sub-100. You've crossed a line most people never do. The board is a formality now; you ride the <b>foil</b>. Somewhere, the old you who couldn't water-start is laughing in disbelief."},
+  b85:{who:"The Wind", text:"85. Every gram matters. Every degree of the wing matters. You've become a person who checks four forecast models before breakfast and calls it 'balance'. The stoke is <b>enormous</b>."},
+  b75:{who:"The Storm Front", text:"75 litres. I've been watching you. You chase me now instead of hiding from me. You read my gusts before they land. Careful, little foiler — the ones who chase storms sometimes catch them."},
+  b65:{who:"The Deep", text:"A pocket rocket at 65. It sinks the moment you stop, so you never stop. There is no coasting left in your life, only flight. The stoke this generates would have vaporised the beginner you."},
+  b55:{who:"The Wind", text:"55. A sinker. You cannot even float on this thing — you must be moving, always, forever forward. It's terrifying. It's the freest you have ever felt. We're nearly there."},
+  b45:{who:"The Ocean", text:"45 litres. The pro sinker. The board that isn't really a board. There is nothing left between you and the water but a blade of carbon and everything you've learned. This is the last one. Now — master it all."},
+  midskills:{who:"Your Old Self", text:"Remember when a wobbly five-second flight felt like the moon landing? Look at your skill list now. Heelside jibes. Switch. Tacks. You built this, one fall at a time."},
+  jumps:{who:"The Sky", text:"Oh. You're up here now. In <b>my</b> territory. Most foilers keep their fins wet forever. Not you. Load the wing, bend the knees, and trust the gust. I'll catch you. Probably."},
+  mythic:{who:"The Wind", text:"You crossed a channel. You foiled through glowing plankton at midnight. You are no longer entirely a person to me — you are a shape I recognise on my surface, out before dawn, every time it blows. Keep going. There's one more thing."},
+};
+
+// ---------- state ----------
+const DEFAULT_STATE = () => ({
+  stoke:0, money:20, lifetimeStoke:0, lifetimeMoney:0,
+  clicks:0, boardIndex:0,
+  gear:{masts:0, wings:0, stabs:0, fuse:0},
+  skills:{}, storySeen:{},
+  startTime:Date.now(), lastTick:Date.now(),
+  ngPlus:0, endingShown:false,
+});
+let S = DEFAULT_STATE();
+let log = []; // {type:'story'|'event', who, text}
+
+// ---------- derived values ----------
+function gearOwnedCount(){
+  return S.gear.masts + S.gear.wings + S.gear.stabs + S.gear.fuse;
+}
+function gearMult(){
+  let bonus=0;
+  for(const key in GEAR){
+    const owned=S.gear[key];
+    for(let i=0;i<owned;i++) bonus += GEAR[key].items[i].bonus;
+  }
+  return 1+bonus;
+}
+function skillCount(){ return Object.keys(S.skills).length; }
+function skillMult(){
+  let m=1;
+  for(const sk of SKILLS){ if(S.skills[sk.id]) m *= (1+sk.mult); }
+  return m;
+}
+function boardMult(){ return BOARDS[S.boardIndex].mult; }
+function ngMult(){ return Math.pow(3, S.ngPlus); }
+
+// stoke per second (passive sessions) and per manual pump
+function baseSessionPower(){
+  // base grows with board, gear, skills, ng+
+  return 0.5 * boardMult() * gearMult() * skillMult() * ngMult();
+}
+function stokePerSecond(){ return baseSessionPower() * 0.8; }        // passive daydreaming/sessions
+function stokePerClick(){ return baseSessionPower() * 1.5 + 1; }     // an actual pump
+
+// money per second: you work better the more stoked you are.
+function moneyPerSecond(){
+  const sps = stokePerSecond();
+  const base = 2 + S.ngPlus*5;
+  return base * (1 + Math.sqrt(sps) * 2.2) * (1 + skillCount()*0.15);
+}
+
+// ---------- logging ----------
+function pushStory(id){
+  if(!STORY[id] || S.storySeen[id]) return;
+  S.storySeen[id]=true;
+  const s=STORY[id];
+  log.unshift({type:"story", who:s.who, text:s.text});
+  trimLog(); renderLog();
+  toast("📖 "+s.who+" speaks…");
+}
+function pushEvent(html){
+  log.unshift({type:"event", text:html});
+  trimLog();
+  if(document.getElementById("pane-ride")) renderLog();
+}
+function trimLog(){ if(log.length>120) log.length=120; }
+
+// ---------- UI helpers ----------
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function floatText(x,y,txt,color){
+  const el=document.createElement("div");
+  el.className="float"; el.textContent=txt; el.style.color=color||"var(--stoke)";
+  el.style.left=(x-10)+"px"; el.style.top=(y-10)+"px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+// ---------- rendering ----------
+function renderResources(){
+  document.getElementById("r-stoke").textContent=fmt(S.stoke);
+  document.getElementById("r-stoke-rate").textContent="+"+fmt(stokePerSecond())+" / s";
+  document.getElementById("r-money").textContent=money(S.money);
+  document.getElementById("r-money-rate").textContent="+"+money(moneyPerSecond())+" / s";
+  const b=BOARDS[S.boardIndex];
+  document.getElementById("r-board").textContent=b.l+" L";
+  document.getElementById("r-board-name").textContent=b.name+"  ·  ×"+fmt(b.mult)+" stoke";
+  document.getElementById("rideSub").textContent="+"+fmt(stokePerClick())+" stoke per pump  ·  "+b.name;
+}
+
+function renderLog(){
+  const box=document.getElementById("log");
+  box.innerHTML = log.map(e=>{
+    if(e.type==="story"){
+      return `<div class="story"><div class="who">${e.who}</div><p>${e.text}</p></div>`;
+    }
+    return `<div class="event">${e.text}</div>`;
+  }).join("");
+}
+
+function affordM(c){return S.money>=c;}
+function affordS(c){return S.stoke>=c;}
+
+function renderGear(){
+  const box=document.getElementById("gearList");
+  let html="";
+  for(const key in GEAR){
+    const cat=GEAR[key];
+    const owned=S.gear[key];
+    html+=`<div class="sectlabel">${cat.icon} ${cat.label} <span style="color:var(--ink-dim);font-weight:400;text-transform:none;letter-spacing:0"> — ${cat.blurb}</span></div>`;
+    html+=`<div class="grid">`;
+    cat.items.forEach((it,i)=>{
+      const isOwned = i<owned;
+      const isNext = i===owned;
+      const locked = i>owned;
+      const can = isNext && affordM(it.cost);
+      let cls="card "+(isOwned?"owned":isNext?"buyable":"locked");
+      html+=`<div class="${cls}">
+        <div class="name">${it.name} <span class="tag">${cat.label.slice(0,-1)}</span></div>
+        <div class="data">${it.data.map(d=>`<span class="chip">${d}</span>`).join("")}</div>
+        <div class="foot">
+          <span class="mult">+${it.bonus.toFixed(1)} gear power</span>
+          ${isOwned
+            ? `<span class="owned-badge">✓ Owned</span>`
+            : `<button class="buy ${can?'can':''}" ${(!isNext||!affordM(it.cost))?'disabled':''} data-gear="${key}" data-idx="${i}">
+                 ${locked?'Locked':money(it.cost)}
+               </button>`}
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+  box.innerHTML=html;
+  box.querySelectorAll("button[data-gear]").forEach(btn=>{
+    btn.onclick=()=>buyGear(btn.dataset.gear, +btn.dataset.idx);
+  });
+}
+
+function renderSkills(){
+  const box=document.getElementById("skillsList");
+  const tiers=[];
+  const byTier={};
+  for(const sk of SKILLS){ (byTier[sk.tier] ||= []).push(sk); if(!tiers.includes(sk.tier)) tiers.push(sk.tier); }
+  let html="";
+  for(const tier of tiers){
+    html+=`<div class="sectlabel">${tier}</div><div class="grid">`;
+    for(const sk of byTier[tier]){
+      const owned=!!S.skills[sk.id];
+      const reqMet=sk.req.every(r=>S.skills[r]);
+      const can=!owned && reqMet && affordS(sk.cost);
+      let cls="card "+(owned?"owned":reqMet?"buyable":"locked");
+      const reqNames = sk.req.map(r=>SKILLS.find(x=>x.id===r).name).join(", ");
+      html+=`<div class="${cls}">
+        <div class="name">${sk.name}</div>
+        <div class="desc">${sk.desc}</div>
+        ${!reqMet?`<div class="chip" style="color:var(--bad);border-color:var(--bad)">Needs: ${reqNames}</div>`:``}
+        <div class="foot">
+          <span class="mult">×${(1+sk.mult).toFixed(2)} stoke</span>
+          ${owned
+            ? `<span class="owned-badge">✓ Learned</span>`
+            : `<button class="buy ${can?'canstoke':''}" ${(!reqMet||!affordS(sk.cost))?'disabled':''} data-skill="${sk.id}">
+                 ${reqMet?fmt(sk.cost)+' stoke':'Locked'}
+               </button>`}
+        </div>
+      </div>`;
+    }
+    html+=`</div>`;
+  }
+  box.innerHTML=html;
+  box.querySelectorAll("button[data-skill]").forEach(btn=>{
+    btn.onclick=()=>buySkill(btn.dataset.skill);
+  });
+}
+
+function renderBoards(){
+  const box=document.getElementById("boardsList");
+  let html=`<div class="grid">`;
+  BOARDS.forEach((b,i)=>{
+    const current=i===S.boardIndex;
+    const past=i<S.boardIndex;
+    const isNext=i===S.boardIndex+1;
+    const future=i>S.boardIndex+1;
+    const reqOk = skillCount()>=b.reqSkills && gearOwnedCount()>=b.gear;
+    const can = isNext && reqOk && affordM(b.cost);
+    let cls="card "+(current?"owned":isNext?"buyable":past?"owned":"locked");
+    let status;
+    if(past) status=`<span class="owned-badge">Retired</span>`;
+    else if(current) status=`<span class="owned-badge" style="color:var(--wind)">▶ Riding now</span>`;
+    else if(isNext) status=`<button class="buy ${can?'can':''}" ${!can?'disabled':''} data-board="${i}">${money(b.cost)}</button>`;
+    else status=`<span class="tag">locked</span>`;
+    html+=`<div class="${cls}">
+      <div class="name">${b.l} L — ${b.name} <span class="tag">×${fmt(b.mult)}</span></div>
+      <div class="data">
+        <span class="chip">Stoke ×${fmt(b.mult)}</span>
+        <span class="chip" style="${skillCount()>=b.reqSkills?'':'color:var(--bad);border-color:var(--bad)'}">${b.reqSkills} skills</span>
+        <span class="chip" style="${gearOwnedCount()>=b.gear?'':'color:var(--bad);border-color:var(--bad)'}">${b.gear} gear</span>
+      </div>
+      <div class="foot"><span class="mult">${i===0?'Starter board':'Smaller = harder = more stoke'}</span>${status}</div>
+    </div>`;
+  });
+  html+=`</div>`;
+  box.innerHTML=html;
+  box.querySelectorAll("button[data-board]").forEach(btn=>{
+    btn.onclick=()=>buyBoard(+btn.dataset.board);
+  });
+}
+
+function renderStats(){
+  const grid=document.getElementById("statsGrid");
+  const playH=((Date.now()-S.startTime)/3600000);
+  const stats=[
+    ["Total Stoke Earned", fmt(S.lifetimeStoke)],
+    ["Total Money Earned", money(S.lifetimeMoney)],
+    ["Pumps (clicks)", fmt(S.clicks)],
+    ["Skills Learned", skillCount()+" / "+SKILLS.length],
+    ["Gear Owned", gearOwnedCount()],
+    ["Current Board", BOARDS[S.boardIndex].l+" L"],
+    ["Stoke Multiplier", "×"+fmt(skillMult())],
+    ["Gear Power", "×"+fmt(gearMult())],
+    ["Board Multiplier", "×"+fmt(boardMult())],
+    ["New Game+ Level", S.ngPlus+" (×"+fmt(ngMult())+")"],
+    ["Stoke / sec", fmt(stokePerSecond())],
+    ["Money / sec", money(moneyPerSecond())],
+    ["Time Played", playH<1?Math.round(playH*60)+" min":playH.toFixed(1)+" h"],
+  ];
+  grid.innerHTML=stats.map(s=>`<div class="stat"><div class="k">${s[0]}</div><div class="v">${s[1]}</div></div>`).join("");
+}
+
+function renderBadges(){
+  // count buyable things to nudge the player
+  let sk=0; for(const s of SKILLS){ if(!S.skills[s.id] && s.req.every(r=>S.skills[r]) && affordS(s.cost)) sk++; }
+  let gr=0; for(const k in GEAR){ const o=S.gear[k]; if(o<GEAR[k].items.length && affordM(GEAR[k].items[o].cost)) gr++; }
+  let bd=0; const ni=S.boardIndex+1; if(ni<BOARDS.length){ const b=BOARDS[ni]; if(skillCount()>=b.reqSkills&&gearOwnedCount()>=b.gear&&affordM(b.cost)) bd=1; }
+  setBadge("badge-skills",sk); setBadge("badge-gear",gr); setBadge("badge-boards",bd);
+}
+function setBadge(id,n){
+  const el=document.getElementById(id);
+  if(n>0){el.textContent=n;el.classList.remove("hidden");}else{el.classList.add("hidden");}
+}
+
+let activeTab="ride";
+function renderActive(){
+  if(activeTab==="skills") renderSkills();
+  else if(activeTab==="gear") renderGear();
+  else if(activeTab==="boards") renderBoards();
+  else if(activeTab==="stats") renderStats();
+}
+function renderAll(){
+  renderResources(); renderActive(); renderBadges(); renderLog();
+}
+
+// ---------- actions ----------
+function doRide(ev){
+  const gain=stokePerClick();
+  S.stoke+=gain; S.lifetimeStoke+=gain; S.clicks++;
+  const stage=document.getElementById("stage");
+  stage.classList.remove("riding"); void stage.offsetWidth; stage.classList.add("riding");
+  if(ev){ floatText(ev.clientX, ev.clientY, "+"+fmt(gain), "var(--stoke)"); }
+  if(S.clicks===1) pushStory("firststoke");
+  if(S.clicks===5) pushEvent("You <b>water-started</b> for real. Salt in your eyes, grin on your face.");
+  renderResources(); renderBadges();
+}
+
+function buyGear(key, idx){
+  if(idx!==S.gear[key]) return;
+  const it=GEAR[key].items[idx];
+  if(!affordM(it.cost)) return;
+  S.money-=it.cost; S.gear[key]++;
+  pushEvent(`Bought <b>${it.name}</b>. ${GEAR[key].label.slice(0,-1)} upgraded.`);
+  if(gearOwnedCount()===1) pushStory("firstgear");
+  toast("🛠 "+it.name+" mounted");
+  renderAll();
+}
+
+function buySkill(id){
+  const sk=SKILLS.find(x=>x.id===id);
+  if(!sk||S.skills[id]) return;
+  if(!sk.req.every(r=>S.skills[r])) return;
+  if(!affordS(sk.cost)) return;
+  S.stoke-=sk.cost; S.skills[id]=true;
+  pushEvent(`Learned <b>${sk.name}</b>! Stoke ×${(1+sk.mult).toFixed(2)}.`);
+  toast("🌟 New skill: "+sk.name);
+  // story triggers
+  const n=skillCount();
+  if(n===8) pushStory("midskills");
+  if(id==="firstsend") pushStory("jumps");
+  if(id==="channel") pushStory("mythic");
+  if(id==="ascend") triggerEnding();
+  renderAll();
+}
+
+function buyBoard(i){
+  if(i!==S.boardIndex+1) return;
+  const b=BOARDS[i];
+  if(skillCount()<b.reqSkills || gearOwnedCount()<b.gear || !affordM(b.cost)) return;
+  S.money-=b.cost; S.boardIndex=i;
+  pushStory(b.story);
+  pushEvent(`Downsized to the <b>${b.l} L ${b.name}</b>! Stoke multiplier now ×${fmt(b.mult)}.`);
+  toast("🏄 Now riding "+b.l+" L");
+  if(i>=6 && !S.storySeen.jumps) {}
+  renderAll();
+}
+
+// ---------- ending ----------
+function triggerEnding(){
+  if(S.endingShown) return;
+  S.endingShown=true;
+  const e=document.getElementById("ending");
+  document.getElementById("endTitle").textContent = S.ngPlus>0 ? "YOU ARE THE WIND (again)" : "YOU ARE THE WIND";
+  document.getElementById("endBody").innerHTML =
+    "You started on a 145-litre barge, flailing, soaked, and hopeless.<br><br>"+
+    "Now you ride a 45-litre blade you cannot even float on, across open ocean, through the night, "+
+    "under the stars and the glowing plankton — and somewhere along the way the wing stopped being "+
+    "a thing you hold and became a thing you <b>are</b>.<br><br>"+
+    "You learned the heelside jibe. The toeside. The switch, the tack, the loops, the crossings. "+
+    "You chased storms instead of fleeing them. You became the shape the ocean recognises at dawn.<br><br>"+
+    "<b>Total Stoke earned: "+fmt(S.lifetimeStoke)+"</b><br>"+
+    "There is no bottom to this. There's only the next gust.<br><br>"+
+    "<i>Ride on.</i>";
+  e.classList.add("show");
+  toast("🌬️ TRANSCENDENCE");
+}
+function newGamePlus(){
+  const keepNg=S.ngPlus+1;
+  S=DEFAULT_STATE();
+  S.ngPlus=keepNg;
+  log=[];
+  pushEvent(`<b>New Game+ ${keepNg}</b> — everything you generate is ×${fmt(ngMult())}. The wind remembers you.`);
+  pushStory("intro");
+  document.getElementById("ending").classList.remove("show");
+  switchTab("ride");
+  renderAll(); save();
+}
+
+// ---------- game loop ----------
+let last=Date.now();
+function tick(){
+  const now=Date.now();
+  let dt=(now-last)/1000; last=now;
+  if(dt>3600) dt=3600; // cap huge gaps
+  const sps=stokePerSecond();
+  const mps=moneyPerSecond();
+  S.stoke+=sps*dt; S.lifetimeStoke+=sps*dt;
+  const dm=mps*dt; S.money+=dm; S.lifetimeMoney+=dm;
+  renderResources();
+  // lightweight badge refresh
+  renderBadges();
+}
+function slowRender(){ renderActive(); }
+
+// ---------- tabs ----------
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));
+  document.querySelectorAll(".tabpane").forEach(p=>p.classList.add("hidden"));
+  document.getElementById("pane-"+tab).classList.remove("hidden");
+  renderActive();
+}
+
+// ---------- save / load ----------
+const SAVE_KEY="stoked_wingfoil_v1";
+function save(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({S, log, t:Date.now()}));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const d=JSON.parse(raw);
+    if(d && d.S){
+      S=Object.assign(DEFAULT_STATE(), d.S);
+      S.gear=Object.assign({masts:0,wings:0,stabs:0,fuse:0}, d.S.gear||{});
+      S.skills=d.S.skills||{};
+      S.storySeen=d.S.storySeen||{};
+      log=Array.isArray(d.log)?d.log:[];
+      // offline progress
+      const away=(Date.now()-(d.t||Date.now()))/1000;
+      if(away>10){
+        const sps=stokePerSecond(), mps=moneyPerSecond();
+        const cap=Math.min(away, 60*60*8); // up to 8h offline
+        S.stoke+=sps*cap; S.lifetimeStoke+=sps*cap;
+        S.money+=mps*cap; S.lifetimeMoney+=mps*cap;
+        if(cap>30) pushEvent(`While you were gone (${cap>3600?(cap/3600).toFixed(1)+' h':Math.round(cap/60)+' min'}), the stoke kept flowing: <b>+${fmt(sps*cap)} stoke</b>, <b>+${money(mps*cap)}</b>.`);
+      }
+      return true;
+    }
+  }catch(e){ console.warn("load failed",e); }
+  return false;
+}
+function hardReset(){
+  if(!confirm("Wipe your entire save and start over from the 145 L barge? This cannot be undone.")) return;
+  localStorage.removeItem(SAVE_KEY);
+  S=DEFAULT_STATE(); log=[];
+  pushStory("intro");
+  switchTab("ride"); renderAll(); save();
+  toast("Fresh start. Get in the water.");
+}
+function exportSave(){
+  const data=btoa(unescape(encodeURIComponent(JSON.stringify({S,log}))));
+  prompt("Copy your save code:", data);
+}
+function importSave(){
+  const code=prompt("Paste your save code:");
+  if(!code) return;
+  try{
+    const d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    S=Object.assign(DEFAULT_STATE(), d.S);
+    log=d.log||[];
+    renderAll(); save();
+    toast("Save imported.");
+  }catch(e){ alert("That save code didn't work."); }
+}
+
+// ---------- init ----------
+function init(){
+  const had=load();
+  if(!had){
+    pushStory("intro");
+    pushStory("barge");
+  }
+  // wire tabs
+  document.getElementById("tabs").addEventListener("click",e=>{
+    const t=e.target.closest(".tab"); if(t) switchTab(t.dataset.tab);
+  });
+  document.getElementById("rideBtn").addEventListener("click",doRide);
+  document.getElementById("saveBtn").onclick=()=>{save();toast("Saved.");};
+  document.getElementById("resetBtn").onclick=hardReset;
+  document.getElementById("exportBtn").onclick=exportSave;
+  document.getElementById("importBtn").onclick=importSave;
+  document.getElementById("endClose").onclick=newGamePlus;
+  // keyboard: space to ride
+  document.addEventListener("keydown",e=>{
+    if(e.code==="Space" && activeTab==="ride" && e.target.tagName!=="INPUT"){
+      e.preventDefault(); doRide();
+    }
+  });
+
+  renderAll();
+  setInterval(tick, 100);
+  setInterval(slowRender, 700);
+  setInterval(save, 15000);
+  window.addEventListener("beforeunload", save);
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
