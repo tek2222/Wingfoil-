@@ -139,6 +139,32 @@
 
   .mult{color:var(--gold);font-weight:700}
 
+  /* Conditions / wind / wings */
+  .conditions{background:linear-gradient(180deg,#0a3550,#082a3f);border:1px solid var(--line);
+    border-radius:12px;padding:12px;margin-bottom:12px}
+  .cond-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .wind-readout{display:flex;align-items:baseline;gap:6px}
+  .wind-readout .lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-dim);margin-right:4px}
+  .wind-val{font-size:30px;font-weight:800;color:var(--wind);line-height:1;min-width:44px;text-align:right}
+  .wind-unit{font-size:12px;color:var(--ink-dim)}
+  .wind-desc{font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;border:1px solid var(--line);letter-spacing:.5px;text-transform:uppercase}
+  .control-box{text-align:right}
+  .control-box .lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-dim)}
+  .control-box .cv{font-size:22px;font-weight:800}
+  .ctrl-good{color:var(--good)} .ctrl-warn{color:var(--gold)} .ctrl-bad{color:var(--bad)}
+  .wing-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .wing-chip{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 8px;
+    cursor:pointer;font-size:13px;font-weight:800;color:var(--ink-dim);transition:.1s;text-align:center;min-width:50px}
+  .wing-chip:hover{color:var(--ink);border-color:var(--accent)}
+  .wing-chip.active{border-color:var(--wind);color:#fff;box-shadow:0 0 0 1px var(--wind) inset;background:#0e3d59}
+  .wing-chip .k{display:block;font-size:8.5px;font-weight:600;color:var(--ink-dim);margin-top:1px}
+  .wing-chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-top:3px}
+  .ctrl-tip{font-size:12px;color:var(--ink-dim);margin-top:8px;min-height:16px;line-height:1.4}
+  .auto-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--ink-dim);
+    padding-top:8px;border-top:1px dashed var(--line)}
+  .auto-row input{accent-color:var(--wind)}
+  .quiver-empty{font-size:12px;color:var(--gold)}
+
   /* Story log */
   .logwrap{max-height:520px;overflow-y:auto;padding-right:6px}
   .logwrap::-webkit-scrollbar{width:8px}
@@ -226,6 +252,7 @@
       <div class="panel">
         <div class="tabs" id="tabs">
           <div class="tab active" data-tab="ride">Session</div>
+          <div class="tab" data-tab="wings">Wings <span class="badge hidden" id="badge-wings">0</span></div>
           <div class="tab" data-tab="skills">Skills <span class="badge hidden" id="badge-skills">0</span></div>
           <div class="tab" data-tab="gear">Gear <span class="badge hidden" id="badge-gear">0</span></div>
           <div class="tab" data-tab="boards">Boards <span class="badge hidden" id="badge-boards">0</span></div>
@@ -241,15 +268,38 @@
             <div class="horizon"></div>
             <div class="foiler" id="foiler">🏄</div>
           </div>
+
+          <div class="conditions">
+            <div class="cond-top">
+              <div class="wind-readout">
+                <span class="lbl">Wind</span>
+                <span class="wind-val" id="windVal">14</span>
+                <span class="wind-unit">kn</span>
+                <span class="wind-desc" id="windDesc">moderate</span>
+              </div>
+              <div class="control-box">
+                <div class="lbl">Control</div>
+                <div class="cv ctrl-good" id="ctrlVal">100%</div>
+              </div>
+            </div>
+            <div class="wing-chips" id="wingChips"></div>
+            <div class="ctrl-tip" id="ctrlTip"></div>
+            <div class="auto-row hidden" id="autoRow">
+              <input type="checkbox" id="autoChk" />
+              <label for="autoChk">🚐 Wingmobile: auto-rig the ideal wing for the conditions</label>
+            </div>
+          </div>
+
           <button class="bigbtn" id="rideBtn">
             GO RIDE
             <small id="rideSub">+1 stoke per pump — get out on the water</small>
           </button>
           <div class="banner" id="rideBanner">
-            <b>The wind is up.</b> Every session builds <b>Stoke</b>. Stoke makes you sharper, happier,
-            and better at your day job — so your <b>bank account</b> grows on its own. Spend money on
-            <b>gear</b>, spend stoke on <b>skills</b>, and downsize your <b>board</b> from 145 L all the
-            way to a 45 L pro sinker.
+            <b>The wind is never the same twice.</b> Watch the knots and rig the right <b>wing</b> — an
+            8 m for light days, down to a tiny 2.5 m when it's nuking. Match the wind for max
+            <b>control</b> and stoke. Rig too <b>small</b> and you won't get on foil at all… until your
+            skills are sharp enough to fly underpowered. Stoke makes you crush your day job, so your
+            <b>bank account</b> grows on its own — spend it on gear, wings and smaller boards.
           </div>
           <div id="ridePassive"></div>
         </div>
@@ -270,6 +320,15 @@
             Buy in order within each category.
           </div>
           <div id="gearList"></div>
+        </div>
+
+        <!-- WINGS TAB -->
+        <div class="tabpane hidden" id="pane-wings">
+          <div class="panel-note" style="font-size:12px;color:var(--ink-dim);margin-bottom:8px">
+            Build your <b>quiver</b> of inflatable wings. The wind changes constantly — own a wing for
+            every condition so you can always rig the right size and ride at full <span class="ctrl-good">control</span>.
+          </div>
+          <div id="wingsList"></div>
         </div>
 
         <!-- BOARDS TAB -->
@@ -350,7 +409,7 @@ const BOARDS = [
   {l:75,  name:"The Slasher",      cost:5e7,      mult:320,  reqSkills:14, gear:9, story:"b75"},
   {l:65,  name:"The Pocket Rocket",cost:1.4e9,    mult:1200, reqSkills:18, gear:12,story:"b65"},
   {l:55,  name:"The Sinker",       cost:6e10,     mult:5000, reqSkills:23, gear:15,story:"b55"},
-  {l:45,  name:"The 45 (Pro Foil)",cost:4e12,     mult:24000,reqSkills:29, gear:19,story:"b45"},
+  {l:45,  name:"The 45 (Pro Foil)",cost:4e12,     mult:24000,reqSkills:26, gear:19,story:"b45"},
 ];
 
 // gear: four foil components. Each tier has data points + a stoke bonus (additive to gear multiplier).
@@ -401,6 +460,24 @@ const GEAR = {
     ]
   },
 };
+
+// inflatable wings — your quiver. Big = light wind; small = strong wind.
+// lo/hi = the wind band (knots) where this wing gives control. Skill widens the band.
+// index 0 (8.0 m) and index 2 (6.0 m) are your free starter quiver.
+const WINGS = [
+  {size:8.0, lo:9,  hi:14, cost:0},
+  {size:7.0, lo:11, hi:16, cost:320},
+  {size:6.0, lo:13, hi:18, cost:0},
+  {size:5.5, lo:15, hi:20, cost:650},
+  {size:5.0, lo:16, hi:22, cost:1100},
+  {size:4.5, lo:18, hi:25, cost:3000},
+  {size:4.0, lo:21, hi:29, cost:8000},
+  {size:3.5, lo:24, hi:33, cost:22000},
+  {size:3.0, lo:29, hi:40, cost:60000},
+  {size:2.5, lo:35, hi:50, cost:160000},
+];
+const STARTER_WINGS = [0,2];       // 8.0 m and 6.0 m
+const WINGMOBILE_COST = 90000;
 
 // skills — a tree. requires = list of skill ids. mult is the stoke multiplier factor added (1+mult).
 const SKILLS = [
@@ -457,14 +534,25 @@ const STORY = {
   b45:{who:"The Ocean", text:"45 litres. The pro sinker. The board that isn't really a board. There is nothing left between you and the water but a blade of carbon and everything you've learned. This is the last one. Now — master it all."},
   midskills:{who:"Your Old Self", text:"Remember when a wobbly five-second flight felt like the moon landing? Look at your skill list now. Heelside jibes. Switch. Tacks. You built this, one fall at a time."},
   jumps:{who:"The Sky", text:"Oh. You're up here now. In <b>my</b> territory. Most foilers keep their fins wet forever. Not you. Load the wing, bend the knees, and trust the gust. I'll catch you. Probably."},
+  windintro:{who:"The Wind", text:"One thing before we begin, since we'll spend years together: I am never the same twice. Some days I'm a lazy 10-knot sigh; some days a 40-knot freight train. That's why you carry a <b>quiver</b> — an 8 m wing for when I'm gentle, all the way down to a savage little 2.5 m for when I rage. Rig the <b>right size</b> for the day and you'll have total control. Rig too small and you simply won't get up on foil — not until your skills are sharp enough to steal flight from almost nothing."},
+  quiver:{who:"The Shop Owner", text:"Building out the quiver, I see. Smart. The wind doesn't care about your plans — but if you've got the right size ready on the beach for every condition, you ride <b>every single day</b>. That's the secret nobody tells the beginners."},
+  storm:{who:"The Storm Front", text:"Thirty knots and climbing. Feel that pressure? Most people are watching from the car park right now, hands around a coffee. You're reaching for the tiny wing with a grin on your face. Rig small, stay low, hold on — this is where the real stoke lives."},
+  wingmobile:{who:"Your Partner", text:"You bought a <b>van</b>. For the wings. It has a name now. I've stopped asking questions — but I'll admit, you never miss a session anymore, and you always seem to have exactly the right wing already pumped and waiting. The Wingmobile rigs itself."},
   mythic:{who:"The Wind", text:"You crossed a channel. You foiled through glowing plankton at midnight. You are no longer entirely a person to me — you are a shape I recognise on my surface, out before dawn, every time it blows. Keep going. There's one more thing."},
 };
 
 // ---------- state ----------
+function defaultWings(){
+  const arr = WINGS.map(()=>false);
+  STARTER_WINGS.forEach(i=>arr[i]=true);
+  return arr;
+}
 const DEFAULT_STATE = () => ({
   stoke:0, money:20, lifetimeStoke:0, lifetimeMoney:0,
   clicks:0, boardIndex:0,
   gear:{masts:0, wings:0, stabs:0, fuse:0},
+  wings:defaultWings(), activeWing:2, hasWingmobile:false, autoWing:false,
+  wind:14, windTarget:14, windNext:0,
   skills:{}, storySeen:{},
   startTime:Date.now(), lastTick:Date.now(),
   ngPlus:0, endingShown:false,
@@ -482,8 +570,10 @@ function gearMult(){
     const owned=S.gear[key];
     for(let i=0;i<owned;i++) bonus += GEAR[key].items[i].bonus;
   }
+  for(let i=0;i<WINGS.length;i++){ if(S.wings[i]) bonus += 0.25; } // quiver coverage
   return 1+bonus;
 }
+function wingsOwned(){ let n=0; for(let i=0;i<WINGS.length;i++) if(S.wings[i]) n++; return n; }
 function skillCount(){ return Object.keys(S.skills).length; }
 function skillMult(){
   let m=1;
@@ -498,8 +588,47 @@ function baseSessionPower(){
   // base grows with board, gear, skills, ng+
   return 0.5 * boardMult() * gearMult() * skillMult() * ngMult();
 }
-function stokePerSecond(){ return baseSessionPower() * 0.8; }        // passive daydreaming/sessions
-function stokePerClick(){ return baseSessionPower() * 1.5 + 1; }     // an actual pump
+// ---- wind & wings ----
+// Skill lets you get on foil while underpowered and hold control when overpowered.
+function skillFactor(){ return Math.min(0.6, skillCount()*0.025); }
+
+// control(0..1) for a wing at a given wind. 0 = can't get on foil.
+function control(W, idx){
+  if(idx==null || idx<0 || !S.wings[idx]) return 0;
+  const w=WINGS[idx], k=skillFactor();
+  const lo=w.lo*(1-0.30*k), hi=w.hi*(1+0.45*k), ideal=(w.lo+w.hi)/2;
+  if(W<lo){
+    // underpowered — too small a wing for this (light) wind
+    const grace=lo*0.85;
+    if(W<=grace) return 0;                       // can't start
+    return 0.55*(W-grace)/(lo-grace);            // barely pumping onto foil
+  }
+  if(W<=hi){
+    const half=(hi-lo)/2 || 1;
+    const d=Math.min(1, Math.abs(W-ideal)/half);
+    return 1.0 - 0.35*d;                          // 0.65 .. 1.0, peak at ideal
+  }
+  const excess=(W-hi)/hi;                         // overpowered — survivable but sketchy
+  return Math.max(0.2, 0.65 - excess*1.2);
+}
+function controlNow(){ return control(S.wind, S.activeWing); }
+function bestWingIndex(){
+  let best=-1, bc=-1;
+  for(let i=0;i<WINGS.length;i++){ if(!S.wings[i]) continue; const c=control(S.wind,i); if(c>bc){bc=c;best=i;} }
+  return best;
+}
+function windDescriptor(w){
+  if(w<10) return ["light","#7ec8ff"];
+  if(w<15) return ["moderate","#7ec8ff"];
+  if(w<20) return ["fresh","#5dd39e"];
+  if(w<27) return ["strong","#ffd166"];
+  if(w<35) return ["heavy","#ff9f43"];
+  return ["NUKING","#ff6b6b"];
+}
+function ctrlClass(c){ return c<0.5?"ctrl-bad":c<0.8?"ctrl-warn":"ctrl-good"; }
+
+function stokePerSecond(){ return baseSessionPower() * 0.8 * controlNow(); }      // passive sessions
+function stokePerClick(){ return (baseSessionPower() * 1.5 + 1) * controlNow(); }  // an actual pump
 
 // money per second: you work better the more stoked you are.
 function moneyPerSecond(){
@@ -600,6 +729,95 @@ function renderGear(){
   });
 }
 
+function buildWingChips(){
+  const box=document.getElementById("wingChips");
+  if(!box) return;
+  const owned=[];
+  for(let i=0;i<WINGS.length;i++) if(S.wings[i]) owned.push(i);
+  if(owned.length===0){
+    box.innerHTML=`<span class="quiver-empty">No wings in your quiver — buy one in the Wings tab.</span>`;
+    return;
+  }
+  box.innerHTML=owned.map(i=>{
+    const w=WINGS[i];
+    return `<div class="wing-chip" data-idx="${i}">${w.size.toFixed(1)}m
+      <span class="k">${w.lo}–${w.hi}kn</span>
+      <span class="dot"></span></div>`;
+  }).join("");
+  box.querySelectorAll(".wing-chip").forEach(ch=>{
+    ch.onclick=()=>selectWing(+ch.dataset.idx);
+  });
+}
+function selectWing(i){
+  if(!S.wings[i]) return;
+  S.activeWing=i;
+  if(S.hasWingmobile){ S.autoWing=false; const chk=document.getElementById("autoChk"); if(chk) chk.checked=false; }
+  updateConditions();
+}
+function updateConditions(){
+  const wv=document.getElementById("windVal"); if(!wv) return;
+  wv.textContent=Math.round(S.wind);
+  const [desc,col]=windDescriptor(S.wind);
+  const wd=document.getElementById("windDesc"); wd.textContent=desc; wd.style.color=col; wd.style.borderColor=col;
+  const c=controlNow();
+  const cv=document.getElementById("ctrlVal");
+  cv.textContent=Math.round(c*100)+"%"; cv.className="cv "+ctrlClass(c);
+  const w=WINGS[S.activeWing];
+  const tip=document.getElementById("ctrlTip");
+  let msg="";
+  if(!w || !S.wings[S.activeWing]) msg="No wing rigged. Pick one below.";
+  else if(c<=0.001) msg=`💨 Underpowered on the ${w.size} m — you can't get on foil in ${Math.round(S.wind)} kn. Rig a bigger wing`+(skillFactor()<0.25?" or sharpen your skills.":".");
+  else if(c<0.5){ const b=bestWingIndex(); msg=`Struggling on the ${w.size} m.`+(b>=0&&b!==S.activeWing?` The ${WINGS[b].size} m would give far more control.`:``); }
+  else if(c<0.85){ const b=bestWingIndex(); msg=(b>=0&&b!==S.activeWing)?`Rideable — but the ${WINGS[b].size} m suits ${Math.round(S.wind)} kn better.`:`Powered up and going.`; }
+  else msg=`🎯 Dialed. The ${w.size} m is perfect for ${Math.round(S.wind)} kn.`;
+  tip.textContent=msg;
+  document.querySelectorAll("#wingChips .wing-chip").forEach(ch=>{
+    const i=+ch.dataset.idx;
+    ch.classList.toggle("active", i===S.activeWing);
+    const dot=ch.querySelector(".dot");
+    if(dot){ const cc=control(S.wind,i);
+      dot.style.background = cc<=0.001?"#ff6b6b": cc<0.5?"#ff9f43": cc<0.85?"#ffd166":"#5dd39e"; }
+  });
+  const ar=document.getElementById("autoRow");
+  if(ar) ar.classList.toggle("hidden", !S.hasWingmobile);
+}
+function renderWings(){
+  const box=document.getElementById("wingsList");
+  let html=`<div class="sectlabel">🪂 Inflatable Wings <span style="color:var(--ink-dim);font-weight:400;text-transform:none;letter-spacing:0"> — one for every wind. Bigger = lighter wind.</span></div><div class="grid">`;
+  WINGS.forEach((w,i)=>{
+    const owned=S.wings[i];
+    const can=!owned && affordM(w.cost);
+    const cls="card "+(owned?"owned":can?"buyable":"");
+    html+=`<div class="${cls}">
+      <div class="name">${w.size.toFixed(1)} m Wing <span class="tag">${windDescriptor((w.lo+w.hi)/2)[0]}</span></div>
+      <div class="data">
+        <span class="chip">${w.lo}–${w.hi} knots</span>
+        <span class="chip">${w.size>=6?"stable, early lift":w.size>=4?"nimble":"storm weapon"}</span>
+      </div>
+      <div class="foot">
+        <span class="mult">+quiver coverage · +0.25 power</span>
+        ${owned
+          ? `<span class="owned-badge">✓ In quiver</span>`
+          : `<button class="buy ${can?'can':''}" ${!affordM(w.cost)?'disabled':''} data-wing="${i}">${money(w.cost)}</button>`}
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  html+=`<div class="sectlabel">🚐 Quiver Automation</div><div class="grid">`;
+  const canWm=affordM(WINGMOBILE_COST);
+  html+=`<div class="card ${S.hasWingmobile?'owned':canWm?'buyable':''}">
+    <div class="name">The Wingmobile</div>
+    <div class="desc">A van full of pumped wings and one eye always on the forecast. Automatically rigs the ideal wing for the current wind, every session — no more scrambling on the beach.</div>
+    <div class="foot"><span class="mult">Auto-rig best wing</span>
+    ${S.hasWingmobile
+      ? `<span class="owned-badge">✓ Owned</span>`
+      : `<button class="buy ${canWm?'can':''}" ${!canWm?'disabled':''} data-wm="1">${money(WINGMOBILE_COST)}</button>`}</div>
+  </div></div>`;
+  box.innerHTML=html;
+  box.querySelectorAll("button[data-wing]").forEach(btn=>{ btn.onclick=()=>buyWing(+btn.dataset.wing); });
+  const wm=box.querySelector("button[data-wm]"); if(wm) wm.onclick=buyWingmobile;
+}
+
 function renderSkills(){
   const box=document.getElementById("skillsList");
   const tiers=[];
@@ -677,6 +895,9 @@ function renderStats(){
     ["Total Money Earned", money(S.lifetimeMoney)],
     ["Pumps (clicks)", fmt(S.clicks)],
     ["Skills Learned", skillCount()+" / "+SKILLS.length],
+    ["Current Wind", Math.round(S.wind)+" kn ("+windDescriptor(S.wind)[0]+")"],
+    ["Rigged Wing", (WINGS[S.activeWing]?WINGS[S.activeWing].size.toFixed(1)+" m":"—")+" · "+Math.round(controlNow()*100)+"% control"],
+    ["Wings In Quiver", wingsOwned()+" / "+WINGS.length],
     ["Gear Owned", gearOwnedCount()],
     ["Current Board", BOARDS[S.boardIndex].l+" L"],
     ["Stoke Multiplier", "×"+fmt(skillMult())],
@@ -695,7 +916,9 @@ function renderBadges(){
   let sk=0; for(const s of SKILLS){ if(!S.skills[s.id] && s.req.every(r=>S.skills[r]) && affordS(s.cost)) sk++; }
   let gr=0; for(const k in GEAR){ const o=S.gear[k]; if(o<GEAR[k].items.length && affordM(GEAR[k].items[o].cost)) gr++; }
   let bd=0; const ni=S.boardIndex+1; if(ni<BOARDS.length){ const b=BOARDS[ni]; if(skillCount()>=b.reqSkills&&gearOwnedCount()>=b.gear&&affordM(b.cost)) bd=1; }
-  setBadge("badge-skills",sk); setBadge("badge-gear",gr); setBadge("badge-boards",bd);
+  let wg=0; for(let i=0;i<WINGS.length;i++){ if(!S.wings[i] && affordM(WINGS[i].cost)) wg++; }
+  if(!S.hasWingmobile && affordM(WINGMOBILE_COST)) wg++;
+  setBadge("badge-skills",sk); setBadge("badge-gear",gr); setBadge("badge-boards",bd); setBadge("badge-wings",wg);
 }
 function setBadge(id,n){
   const el=document.getElementById(id);
@@ -706,6 +929,7 @@ let activeTab="ride";
 function renderActive(){
   if(activeTab==="skills") renderSkills();
   else if(activeTab==="gear") renderGear();
+  else if(activeTab==="wings") renderWings();
   else if(activeTab==="boards") renderBoards();
   else if(activeTab==="stats") renderStats();
 }
@@ -715,6 +939,13 @@ function renderAll(){
 
 // ---------- actions ----------
 function doRide(ev){
+  const c=controlNow();
+  if(c<=0.001){
+    if(ev) floatText(ev.clientX, ev.clientY, "✗ can't start", "var(--bad)");
+    const w=WINGS[S.activeWing];
+    toast("💨 Underpowered on the "+(w?w.size+" m":"—")+" — rig a bigger wing"+(skillCount()<10?" or learn more skills.":"."));
+    return;
+  }
   const gain=stokePerClick();
   S.stoke+=gain; S.lifetimeStoke+=gain; S.clicks++;
   const stage=document.getElementById("stage");
@@ -736,6 +967,22 @@ function buyGear(key, idx){
   renderAll();
 }
 
+function buyWing(i){
+  if(S.wings[i] || !affordM(WINGS[i].cost)) return;
+  S.money-=WINGS[i].cost; S.wings[i]=true;
+  pushEvent(`Added the <b>${WINGS[i].size.toFixed(1)} m</b> wing to your quiver (${WINGS[i].lo}–${WINGS[i].hi} kn).`);
+  if(wingsOwned()===STARTER_WINGS.length+1) pushStory("quiver");
+  toast("🪂 "+WINGS[i].size.toFixed(1)+" m in the quiver");
+  buildWingChips(); renderAll();
+}
+function buyWingmobile(){
+  if(S.hasWingmobile || !affordM(WINGMOBILE_COST)) return;
+  S.money-=WINGMOBILE_COST; S.hasWingmobile=true; S.autoWing=true;
+  const chk=document.getElementById("autoChk"); if(chk) chk.checked=true;
+  pushStory("wingmobile");
+  toast("🚐 The Wingmobile rigs itself");
+  renderAll();
+}
 function buySkill(id){
   const sk=SKILLS.find(x=>x.id===id);
   if(!sk||S.skills[id]) return;
@@ -797,17 +1044,31 @@ function newGamePlus(){
 }
 
 // ---------- game loop ----------
+function windTick(dt){
+  const now=Date.now();
+  const prog=S.boardIndex;
+  const minW=10, maxW=18 + prog*4.4;              // stronger, wilder wind as you progress
+  if(now>=(S.windNext||0)){
+    S.windTarget = minW + Math.random()*(maxW-minW);
+    S.windNext = now + (11000 + Math.random()*13000);
+  }
+  S.wind += (S.windTarget - S.wind) * Math.min(1, dt*0.6);   // smooth drift
+  if(S.wind>30 && !S.storySeen.storm) pushStory("storm");
+}
+
 let last=Date.now();
 function tick(){
   const now=Date.now();
   let dt=(now-last)/1000; last=now;
   if(dt>3600) dt=3600; // cap huge gaps
+  windTick(dt);
+  if(S.hasWingmobile && S.autoWing){ const b=bestWingIndex(); if(b>=0) S.activeWing=b; }
   const sps=stokePerSecond();
   const mps=moneyPerSecond();
   S.stoke+=sps*dt; S.lifetimeStoke+=sps*dt;
   const dm=mps*dt; S.money+=dm; S.lifetimeMoney+=dm;
   renderResources();
-  // lightweight badge refresh
+  updateConditions();
   renderBadges();
 }
 function slowRender(){ renderActive(); }
@@ -818,11 +1079,28 @@ function switchTab(tab){
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));
   document.querySelectorAll(".tabpane").forEach(p=>p.classList.add("hidden"));
   document.getElementById("pane-"+tab).classList.remove("hidden");
+  if(tab==="ride"){ buildWingChips(); updateConditions(); }
   renderActive();
 }
 
 // ---------- save / load ----------
 const SAVE_KEY="stoked_wingfoil_v1";
+function normalizeState(){
+  if(!Array.isArray(S.wings) || S.wings.length!==WINGS.length){
+    const old=Array.isArray(S.wings)?S.wings:[];
+    S.wings=WINGS.map((_,i)=> old[i]===true);
+  }
+  if(wingsOwned()===0) STARTER_WINGS.forEach(i=>S.wings[i]=true);
+  if(typeof S.activeWing!=="number" || !S.wings[S.activeWing]){
+    S.activeWing=S.wings.findIndex(x=>x);
+    if(S.activeWing<0) S.activeWing=STARTER_WINGS[0];
+  }
+  if(typeof S.wind!=="number" || isNaN(S.wind)) S.wind=14;
+  if(typeof S.windTarget!=="number" || isNaN(S.windTarget)) S.windTarget=S.wind;
+  S.windNext=0;
+  if(typeof S.hasWingmobile!=="boolean") S.hasWingmobile=false;
+  if(typeof S.autoWing!=="boolean") S.autoWing=false;
+}
 function save(){
   try{
     localStorage.setItem(SAVE_KEY, JSON.stringify({S, log, t:Date.now()}));
@@ -839,6 +1117,7 @@ function load(){
       S.skills=d.S.skills||{};
       S.storySeen=d.S.storySeen||{};
       log=Array.isArray(d.log)?d.log:[];
+      normalizeState();
       // offline progress
       const away=(Date.now()-(d.t||Date.now()))/1000;
       if(away>10){
@@ -872,7 +1151,8 @@ function importSave(){
     const d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
     S=Object.assign(DEFAULT_STATE(), d.S);
     log=d.log||[];
-    renderAll(); save();
+    normalizeState();
+    buildWingChips(); updateConditions(); renderAll(); save();
     toast("Save imported.");
   }catch(e){ alert("That save code didn't work."); }
 }
@@ -882,8 +1162,10 @@ function init(){
   const had=load();
   if(!had){
     pushStory("intro");
+    pushStory("windintro");
     pushStory("barge");
   }
+  normalizeState();
   // wire tabs
   document.getElementById("tabs").addEventListener("click",e=>{
     const t=e.target.closest(".tab"); if(t) switchTab(t.dataset.tab);
@@ -894,6 +1176,9 @@ function init(){
   document.getElementById("exportBtn").onclick=exportSave;
   document.getElementById("importBtn").onclick=importSave;
   document.getElementById("endClose").onclick=newGamePlus;
+  const autoChk=document.getElementById("autoChk");
+  autoChk.checked=S.autoWing;
+  autoChk.onchange=()=>{ S.autoWing=autoChk.checked; updateConditions(); };
   // keyboard: space to ride
   document.addEventListener("keydown",e=>{
     if(e.code==="Space" && activeTab==="ride" && e.target.tagName!=="INPUT"){
@@ -901,6 +1186,8 @@ function init(){
     }
   });
 
+  buildWingChips();
+  updateConditions();
   renderAll();
   setInterval(tick, 100);
   setInterval(slowRender, 700);

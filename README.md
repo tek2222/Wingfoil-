@@ -21,8 +21,30 @@ dependencies. Progress auto-saves to your browser (with offline earnings up to 8
 - **Go Ride** (or press <kbd>Space</kbd>) to pump the wing and earn **Stoke**.
 - Being stoked makes you sharper and happier, so you crush it at your day job — your
   **bank account grows on its own**, faster the more stoke you generate.
-- Spend **stoke** on **skills**. Spend **money** on **gear** and **boards**.
+- Spend **stoke** on **skills**. Spend **money** on **wings, gear** and **boards**.
 - Every purchase feeds back into bigger sessions. Numbers go up. Way up.
+
+## The wind & your quiver 🪂
+
+The wind is **never the same twice** — it drifts live between light breezes and screaming
+storms, and it gets wilder as you progress. Each session you must **rig the right inflatable
+wing** for the conditions:
+
+| Wing | Wind band | For… |
+|------|-----------|------|
+| **8.0 m** | 9–14 kn | light, floaty days |
+| 7.0 / 6.0 / 5.5 / 5.0 m | 11–22 kn | the bread-and-butter range |
+| 4.5 / 4.0 / 3.5 m | 18–33 kn | properly windy |
+| 3.0 / **2.5 m** | 29–50 kn | when it's **NUKING** |
+
+- Match the wind → **100% control** → maximum stoke.
+- Rig **too big** for the wind → overpowered, sketchy, reduced control.
+- Rig **too small** for the wind → **underpowered: you can't even get on foil** — *unless your
+  skill level is high enough* to squeeze flight from almost nothing. Better riders can fly
+  smaller wings in lighter wind.
+
+Own a full quiver so you're covered whatever blows, and buy **The Wingmobile** to auto-rig the
+ideal wing for you every session. You start with a free **8.0 m** and **6.0 m**.
 
 ## Gear (bought with money)
 
